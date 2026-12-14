@@ -50,6 +50,7 @@ The 2018 raw file most likely is cut short (not proven). Evidence:
 1. It has exactly 1,048,576 lines (header + 1,048,575 data rows), which is Excel's row limit.
 2. It is not in time order. The last row is at 10:36:33, but SlowHTTPTest flows run until 10:58:08 and Benign flows until 12:58:24, so more rows probably existed.
 3. Time coverage is patchy: 908,339 rows in the 01:00 hour, none from 02:00 to 07:00, only 50 and 111 at 08:00 and 09:00, 139,984 at 10:00, a few dozen after that.
+   My comment: unverified. The gaps may be caused by a 12-hour clock without AM/PM in the timestamps.
 4. A repeated header line sits at data row 1,000,000, so the file may have been joined from pieces.
 
 The file ends cleanly (full last row, newline at the end), so it is not cut mid-row.
