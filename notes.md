@@ -83,3 +83,8 @@ Most-relied-on features (packet size, packet counts, Init_Win_bytes) will be the
 4. The range-based measure ("outside the 2017 1-99% range") was too weak, because 2017 values are very spread out and almost any 2018 value falls inside that wide range. The medians show the real change.
 
 My comments:
+
+## Day 2 – Hypothesis from the broken-flow chart
+In 2017, 15.1% of Benign flows are broken vs 5.7% of Hulk; in 2018 it flips (1.0% Benign vs 82.4% Hulk). The 2017 model may have learned that broken-looking flows are normal, which could help explain why it calls 2018 Hulk Benign. This is a hypothesis, not proven.
+
+My comments:

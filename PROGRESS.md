@@ -56,3 +56,9 @@
 - Limitation of this measure: the 2017 Hulk range is very wide (e.g. Bwd Packet Length Max up to 5792), so 2018 values still fall "inside" it even when they sit far from the typical 2017 value. The medians show the real change: 2017 Hulk median Bwd Packet Length Mean 1932, Max 5792, Total Bwd bytes 11,600; 2018 Hulk median is 0 for all (broken flows). Hulk carrying data: 2018 median 234 / 935 / 935. Init_Win_bytes_forward 251 (2017) vs 26,880 (2018 Hulk carrying data).
 - Prediction check: "top features changed most for Hulk, over 50% outside" was NOT supported by this measure. "Benign changes less" was true by this measure but Benign medians also shift (Packet Length Std 35 vs 317, Max Packet Length 111 vs 935).
 - Next step: (a) add a better shift measure (e.g. KS statistic) before drawing conclusions; (b) decide with you whether to try any 2017-only robustness experiment.
+
+## Step 8: README charts (src/make_charts.py)
+- Done: wrote and ran `python src/make_charts.py`. It reads all numbers from results/*.txt (none typed by hand) and saves results/figures/headline.png, broken_flows.png, hulk_features.png. results/figures/ is tracked in git.
+- Charts: (1) macro-F1 of both models on 2017 test, 2018 deduplicated, 2018 all flows, with the always-Benign baseline; (2) % of broken flows, Benign vs Hulk, 2017 vs 2018; (3) medians of three backward-size features for 2017 Hulk, 2018 Hulk (all), 2018 Hulk with data (log scale).
+- Hypothesis logged in notes.md (not proven): 2017 had more broken Benign (15.1%) than broken Hulk (5.7%), 2018 flips (1.0% vs 82.4%), so the model may have learned "broken-looking = normal".
+- Next step: write the README, or test the hypothesis with a 2017-only check (ask for your prediction first).
