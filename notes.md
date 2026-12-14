@@ -59,3 +59,8 @@ Per-label time ranges (16 Feb 2018): Benign 01:00:32 to 12:58:24; DoS Hulk 01:45
 Limitation to state in the report: the 2018 test set is probably a partial slice of that day. The 55 unique Slowhttptest flows may partly come from this. Inspect next session together with the Slowhttptest duplicates.
 
 My comments:
+
+## Prediction before running src/train.py (2017 test split)
+1. Macro-F1: Random Forest about 0.97, LightGBM about 0.98 (same network, so easy).
+2. Worst detected attacks: the rare ones (Heartbleed, SQL Injection, Infiltration), few training examples.
+3. LightGBM wins slightly, both very close.

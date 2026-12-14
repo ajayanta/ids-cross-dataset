@@ -1,0 +1,70 @@
+seed=42  features=76  train=210000  test=90000
+Target: Binary (Benign=0, Attack=1). Test set = held-out 2017 split.
+
+===== RandomForest =====
+macro-F1: 0.9964
+
+              precision    recall  f1-score   support
+
+      Benign     0.9984    0.9994    0.9989     76071
+      Attack     0.9965    0.9912    0.9938     13929
+
+    accuracy                         0.9981     90000
+   macro avg     0.9975    0.9953    0.9964     90000
+weighted avg     0.9981    0.9981    0.9981     90000
+
+Confusion matrix (rows = true, columns = predicted):
+              pred Benign  pred Attack
+true Benign         76023           48
+true Attack           123        13806
+
+Detection rate per original label (% predicted as Attack):
+  Bot                             50.85%  (n=59)
+  DDoS                            99.79%  (n=5228)
+  DoS GoldenEye                   98.57%  (n=420)
+  DoS Hulk                        99.42%  (n=7060)
+  DoS Slowhttptest                96.26%  (n=214)
+  DoS slowloris                  100.00%  (n=220)
+  FTP-Patator                    100.00%  (n=242)
+  Heartbleed                     100.00%  (n=3)
+  Infiltration                    90.91%  (n=11)
+  PortScan                        96.25%  (n=80)
+  SSH-Patator                     96.18%  (n=131)
+  Web Attack - Brute Force        93.33%  (n=60)
+  Web Attack - Sql Injection       0.00%  (n=6)
+  Web Attack - XSS                95.38%  (n=195)
+  (BENIGN wrongly flagged as Attack: 0.06%)
+
+===== LightGBM =====
+macro-F1: 0.9977
+
+              precision    recall  f1-score   support
+
+      Benign     0.9992    0.9994    0.9993     76071
+      Attack     0.9968    0.9955    0.9961     13929
+
+    accuracy                         0.9988     90000
+   macro avg     0.9980    0.9974    0.9977     90000
+weighted avg     0.9988    0.9988    0.9988     90000
+
+Confusion matrix (rows = true, columns = predicted):
+              pred Benign  pred Attack
+true Benign         76026           45
+true Attack            63        13866
+
+Detection rate per original label (% predicted as Attack):
+  Bot                             49.15%  (n=59)
+  DDoS                            99.81%  (n=5228)
+  DoS GoldenEye                   99.29%  (n=420)
+  DoS Hulk                        99.93%  (n=7060)
+  DoS Slowhttptest                99.07%  (n=214)
+  DoS slowloris                  100.00%  (n=220)
+  FTP-Patator                    100.00%  (n=242)
+  Heartbleed                     100.00%  (n=3)
+  Infiltration                    90.91%  (n=11)
+  PortScan                        98.75%  (n=80)
+  SSH-Patator                     96.95%  (n=131)
+  Web Attack - Brute Force        98.33%  (n=60)
+  Web Attack - Sql Injection      83.33%  (n=6)
+  Web Attack - XSS                97.44%  (n=195)
+  (BENIGN wrongly flagged as Attack: 0.06%)

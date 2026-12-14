@@ -25,3 +25,10 @@
 - Result: train is 177,498 Benign / 32,502 Attack; test is 76,071 Benign / 13,929 Attack. Heartbleed has only 8 train / 3 test rows, SQL Injection 15 / 6, Infiltration 25 / 11.
 - Technical note: the script reads the parquet in chunks because the full file does not fit in memory on this machine.
 - Next step: train baseline models (Random Forest, LightGBM) on train_2017, check on test_2017, then test on 2018. Ask for your prediction before running.
+
+## Step 4: baseline models on 2017 (src/train.py)
+- Done: ran `python src/train.py --seed 42`. Models saved in models/ (gitignored). Output: results/results_2017.txt.
+- Results (held-out 2017 test split, 90,000 rows): macro-F1 Random Forest 0.9964, LightGBM 0.9977. Benign wrongly flagged as Attack: 0.06% for both.
+- Weak spots: Bot detected only about 50% by both models (n=59). SQL Injection: RF 0.00%, LightGBM 83.33% (n=6). Infiltration 90.91% (n=11). Heartbleed 100% but n=3.
+- Prediction check: macro-F1 was higher than guessed (0.97/0.98); LightGBM winning slightly was right; "rare attacks worst" was only partly right, because Bot (not rare) was worst.
+- Next step: test both saved models, unchanged, on the deduplicated 2018 data (no refitting). Ask for your prediction first.
