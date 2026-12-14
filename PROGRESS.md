@@ -8,3 +8,13 @@
 - Prediction check: 80% benign was right; "about 30 different columns" was too low (about 51-52, mostly renames).
 - Decision: main experiment is binary (Benign vs Attack), because 2018 has only 2 attack types. We will also report per-attack-type detection rates for 2018. Multi-class can be added later (see DECISIONS.md).
 - Next step: decide how to rename columns and map labels to Benign/Attack, then build the 2017 training sample.
+
+## Step 2: clean and align both datasets (src/clean.py)
+- Done: wrote and ran src/clean.py (no --seed, no randomness). Outputs: data/processed/cleaned_2017.parquet, data/processed/cleaned_2018.parquet, results/cleaning_report.txt.
+- Decision: Destination Port / Dst Port dropped from both datasets (see DECISIONS.md). 76 features per dataset, matched by name mapping; none unmatched.
+- 2017: 2,830,743 rows read -> 2,867 removed (missing/inf) -> 628,872 exact duplicates removed -> 2,199,004 final (1,862,527 Benign, 336,477 Attack).
+- 2018: 1,048,575 rows read (one is a repeated header row) -> 1 removed -> 456,701 duplicates removed -> 591,873 final (446,619 Benign, 145,254 Attack).
+- Surprise: after removing duplicates, 2018 DoS Slowhttptest dropped from 139,890 rows to only 55. DoS Hulk dropped from 461,912 to 145,199.
+- Left unchanged: negative values (mostly Init_Win_bytes = -1, which is a "no value" marker).
+- Pending decision: report 2018 results on both deduplicated data (main) and all flows (extra); logged as pending in DECISIONS.md.
+- Next steps: (1) inspect the 2018 Slowhttptest duplicates, (2) finalise the 2018 test-set decision, (3) sample ~300,000 rows from 2017 (with --seed) and train baseline models. Ask for your prediction before running them.

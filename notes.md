@@ -29,3 +29,17 @@
 6. Most column names differ only by abbreviation; Fwd Header Length.1 is a duplicate column in 2017; Protocol and Timestamp exist only in 2018.
 
    My comments:
+
+## Day 1 – Cleaning findings
+
+1. 2017: about 22% of rows were duplicates and were removed. 2018: about 44%.
+
+   My comments:
+
+2. DoS Slowhttptest in 2018 went from 139,890 rows to 55 unique rows. Likely reason: slow HTTP attacks create many identical-looking flows (same small packets and timing).
+
+   My comments:
+
+3. Negative values (-1) in the Init_Win_bytes columns look like a "no value" marker; decide later.
+
+   My comments:
