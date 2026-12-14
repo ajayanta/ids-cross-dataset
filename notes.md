@@ -64,3 +64,22 @@ My comments:
 1. Macro-F1: Random Forest about 0.97, LightGBM about 0.98 (same network, so easy).
 2. Worst detected attacks: the rare ones (Heartbleed, SQL Injection, Infiltration), few training examples.
 3. LightGBM wins slightly, both very close.
+
+## Prediction before running the 2018 test
+1. Macro-F1 will drop a lot, to about 0.6-0.7 (different network; same attacks may look different).
+2. LightGBM still slightly better than Random Forest (it was better on 2017).
+3. Slowhttptest detected worse than DoS Hulk (my reason: port 21 / looks like failed normal connections; note: SlowHTTPTest is an HTTP attack on port 80, and port is dropped anyway).
+
+## Prediction before the broken-flow check
+Many 2018 Hulk rows will have zero bytes. Detection will be somewhat better on attack flows that carry data, but still much lower than on 2017.
+
+## Prediction before src/diagnose_shift.py
+Most-relied-on features (packet size, packet counts, Init_Win_bytes) will be the ones that changed most for DoS Hulk, maybe over 50% of 2018 Hulk flows outside the 2017 range. Benign will change less, about 10-20%.
+
+## Day 2 – Finding 2: diagnosis of why the detectors fail on 2018
+1. The 2017 models rely mostly on packet-size features and Init_Win_bytes (Init_Win_bytes_forward 9.6%, Bwd Packet Length Std 7.2%, Init_Win_bytes_backward 6.9%).
+2. 2017 DoS Hulk gets large server replies (median Bwd Packet Length Mean 1,932), while most 2018 DoS Hulk flows get none (median 0; 82% of deduplicated 2018 Hulk flows are broken). The 2018 Hulk flows that do carry data (median 234) are also not detected.
+3. Benign traffic also shifts between the networks (e.g. median Packet Length Std 35 in 2017 vs 317 in 2018).
+4. The range-based measure ("outside the 2017 1-99% range") was too weak, because 2017 values are very spread out and almost any 2018 value falls inside that wide range. The medians show the real change.
+
+My comments:

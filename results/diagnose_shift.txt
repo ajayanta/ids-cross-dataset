@@ -1,0 +1,42 @@
+Feature shift diagnosis (analysis only, nothing trained or tuned).
+2018 rows used: Benign 446619, Hulk 145199, Hulk carrying data 25548
+
+Top 15 features by importance in the 2017 models (average of RF and LightGBM):
+                             importance  Benign outside%  Hulk (all) outside%  Hulk carrying data outside%
+Init_Win_bytes_forward          0.09582                0                    0                            0
+Bwd Packet Length Std            0.0716        0.0002239                    0                            0
+Init_Win_bytes_backward         0.06905                0                3.718                        21.13
+Bwd Packet Length Mean           0.0508        0.0006717                    0                            0
+Packet Length Std                0.0471                0                    0                            0
+Packet Length Variance          0.04415                0                    0                            0
+Average Packet Size             0.03451        0.0002239                    0                            0
+Bwd Packet Length Max           0.03163        0.0004478                    0                            0
+Total Length of Bwd Packets     0.02942        0.0002239                    0                            0
+Fwd IAT Min                      0.0279        0.0004478                66.74                        11.19
+Fwd Header Length               0.02539          0.02888                    0                            0
+Max Packet Length               0.02351        0.0004478                    0                            0
+Flow IAT Min                    0.02139          0.02575                82.02                            0
+Avg Bwd Segment Size            0.02064        0.0006717                    0                            0
+Bwd Packets/s                   0.01716                0               0.2893                        1.644
+
+[Benign] features where over 50% of 2018 flows fall outside the 2017 1-99% range: 0 of 76
+[Hulk (all)] features where over 50% of 2018 flows fall outside the 2017 1-99% range: 2 of 76
+[Hulk carrying data] features where over 50% of 2018 flows fall outside the 2017 1-99% range: 0 of 76
+
+Medians (2017 vs 2018) for the top 15 features:
+                             Benign median 2017  Benign median 2018  Hulk (all) median 2017  Hulk (all) median 2018  Hulk carrying data median 2017  Hulk carrying data median 2018
+Init_Win_bytes_forward                       60                 219                     251                     225                             251                       2.688e+04
+Bwd Packet Length Std                         0               196.3                    2178                       0                            2178                           467.5
+Init_Win_bytes_backward                      -1                 211                     235                      -1                             235                             219
+Bwd Packet Length Mean                       98               115.3                    1932                       0                            1932                           233.8
+Packet Length Std                         35.05               317.4                    1652                       0                            1652                           332.6
+Packet Length Variance                     1229           1.007e+05                2.73e+06                       0                        2.73e+06                       1.106e+05
+Average Packet Size                       84.75               160.1                   918.2                       0                           918.2                           177.1
+Bwd Packet Length Max                       105                 348                    5792                       0                            5792                             935
+Total Length of Bwd Packets                 172                 351                1.16e+04                       0                        1.16e+04                             935
+Fwd IAT Min                                   3                  27                       2               1.882e+04                               2                             367
+Fwd Header Length                            64                 168                     200                      96                             200                             104
+Max Packet Length                           111                 935                    5792                       0                            5792                             935
+Flow IAT Min                                  4                   6                       1               1.832e+04                               1                               6
+Avg Bwd Segment Size                         98               115.3                    1932                       0                            1932                           233.8
+Bwd Packets/s                             22.25              0.7114                 0.07007                       0                         0.07007                           61.55

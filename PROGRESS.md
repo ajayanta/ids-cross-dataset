@@ -32,3 +32,27 @@
 - Weak spots: Bot detected only about 50% by both models (n=59). SQL Injection: RF 0.00%, LightGBM 83.33% (n=6). Infiltration 90.91% (n=11). Heartbleed 100% but n=3.
 - Prediction check: macro-F1 was higher than guessed (0.97/0.98); LightGBM winning slightly was right; "rare attacks worst" was only partly right, because Bot (not rare) was worst.
 - Next step: test both saved models, unchanged, on the deduplicated 2018 data (no refitting). Ask for your prediction first.
+
+## Step 5: 2017-trained models tested on 2018 (src/test_2018.py)
+- Done: ran `python src/test_2018.py` (no randomness, no refitting). Output: results/results_2018.txt. Test data: deduplicated 2018, 591,873 rows (446,619 Benign, 145,254 Attack).
+- Result: macro-F1 Random Forest 0.4302, LightGBM 0.4301 (down from 0.9964 / 0.9977 on 2017). Both models call almost everything Benign. Attack recall: RF 0.01% (15 of 145,254), LightGBM 0%. DoS Hulk detected 0.01% / 0.00%; Slowhttptest 0% / 0% (n=55). Benign false alarms about 0%. A model that always says "Benign" would score about the same macro-F1.
+- Bug check (looked at feature medians, no tuning): units and column mapping look consistent. The attack flows themselves differ: 2017 DoS Hulk median is 6 forward and 6 backward packets, about 354 bytes, 86 s duration; 2018 DoS Hulk median is 2 forward and 0 backward packets, 0 bytes, 32 ms. 2018 Benign also differs from 2017 Benign (e.g. min_seg_size_forward 32 vs 20).
+- Prediction check: guessed 0.6-0.7, real is about 0.43, far worse. LightGBM "slightly better" was wrong in practice (tie, both failed). Slowhttptest worse than Hulk: not visible, both about 0%.
+- Next step: decide what to do about it (see questions in chat); do NOT tune on 2018.
+
+## Step 6: all-flows 2018 test and broken-flow check (src/test_2018_extras.py)
+- Done: ran `python src/test_2018_extras.py` (test only, nothing fitted on 2018). Output: results/results_2018_extras.txt.
+- Option 1 (2018 all flows, 1,048,574 rows, duplicates kept): macro-F1 RF 0.2997, LightGBM 0.2988. Same collapse (RF caught 498 of 601,802 attacks, LightGBM 0). So the failure is not caused by deduplication. Lower than 0.43 only because attacks are 57% of all flows (the always-Benign baseline scores lower).
+- Broken-flow check (broken = zero bytes or no backward packets): 2018 deduplicated Hulk 82.4% broken (119,651 of 145,199), Slowhttptest 100% broken (all 55 have zero bytes); all flows: Hulk 94.5%, Slowhttptest 100%. Benign only 1.0% broken.
+- Key result: the 25,548 deduplicated 2018 Hulk flows that DO carry data are detected 0.00% by both models. So broken flows are not the whole explanation.
+- 2017 comparison: only 5.7% of 2017 Hulk is broken, and even broken 2017 attacks are detected 90-99%; 2017 attacks carrying data: 99.5% (RF) / 99.6% (LightGBM) detected.
+- Prediction check: "many Hulk rows have zero bytes" was right (82%); "somewhat better on data-carrying flows" was wrong (0% too).
+- Option 2 (feature-shift diagnosis, src/diagnose_shift.py): written, NOT yet run (waiting for your prediction). Diagnosis only: it will not select features or retrain.
+
+## Step 7: feature-shift diagnosis (src/diagnose_shift.py)
+- Done: ran `python src/diagnose_shift.py` (analysis only, nothing trained or tuned). Output: results/diagnose_shift.txt.
+- Most important 2017-model features: Init_Win_bytes_forward (9.6%), Bwd Packet Length Std (7.2%), Init_Win_bytes_backward (6.9%), Bwd Packet Length Mean, Packet Length Std/Variance, Average Packet Size, Bwd Packet Length Max, Total Length of Bwd Packets.
+- Result with the "outside the 2017 1-99% range" measure: Benign 0 of 76 features over 50% outside; Hulk (all) 2 of 76 (Fwd IAT Min 66.7%, Flow IAT Min 82.0%); Hulk carrying data 0 of 76. Almost all top features show about 0% outside.
+- Limitation of this measure: the 2017 Hulk range is very wide (e.g. Bwd Packet Length Max up to 5792), so 2018 values still fall "inside" it even when they sit far from the typical 2017 value. The medians show the real change: 2017 Hulk median Bwd Packet Length Mean 1932, Max 5792, Total Bwd bytes 11,600; 2018 Hulk median is 0 for all (broken flows). Hulk carrying data: 2018 median 234 / 935 / 935. Init_Win_bytes_forward 251 (2017) vs 26,880 (2018 Hulk carrying data).
+- Prediction check: "top features changed most for Hulk, over 50% outside" was NOT supported by this measure. "Benign changes less" was true by this measure but Benign medians also shift (Packet Length Std 35 vs 317, Max Packet Length 111 vs 935).
+- Next step: (a) add a better shift measure (e.g. KS statistic) before drawing conclusions; (b) decide with you whether to try any 2017-only robustness experiment.

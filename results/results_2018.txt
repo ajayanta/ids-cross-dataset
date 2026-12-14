@@ -1,0 +1,46 @@
+Cleaned + deduplicated 2018 test data: 591873 rows (446619 Benign, 145254 Attack)
+Models trained on 2017 only, applied unchanged. Target: Binary (Benign=0, Attack=1).
+
+===== RandomForest on 2018 =====
+macro-F1: 0.4302
+
+              precision    recall  f1-score   support
+
+      Benign     0.7546    1.0000    0.8601    446619
+      Attack     0.6818    0.0001    0.0002    145254
+
+    accuracy                         0.7546    591873
+   macro avg     0.7182    0.5000    0.4302    591873
+weighted avg     0.7367    0.7546    0.6491    591873
+
+Confusion matrix (rows = true, columns = predicted):
+              pred Benign  pred Attack
+true Benign        446612            7
+true Attack        145239           15
+
+Detection rate per original label (% predicted as Attack):
+  DoS Hulk                         0.01%  (n=145199)
+  DoS Slowhttptest                 0.00%  (n=55)
+  (BENIGN wrongly flagged as Attack: 0.00%)
+
+===== LightGBM on 2018 =====
+macro-F1: 0.4301
+
+              precision    recall  f1-score   support
+
+      Benign     0.7546    1.0000    0.8601    446619
+      Attack     0.0000    0.0000    0.0000    145254
+
+    accuracy                         0.7546    591873
+   macro avg     0.3773    0.5000    0.4301    591873
+weighted avg     0.5694    0.7546    0.6490    591873
+
+Confusion matrix (rows = true, columns = predicted):
+              pred Benign  pred Attack
+true Benign        446619            0
+true Attack        145254            0
+
+Detection rate per original label (% predicted as Attack):
+  DoS Hulk                         0.00%  (n=145199)
+  DoS Slowhttptest                 0.00%  (n=55)
+  (BENIGN wrongly flagged as Attack: 0.00%)
