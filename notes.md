@@ -88,3 +88,8 @@ My comments:
 In 2017, 15.1% of Benign flows are broken vs 5.7% of Hulk; in 2018 it flips (1.0% Benign vs 82.4% Hulk). The 2017 model may have learned that broken-looking flows are normal, which could help explain why it calls 2018 Hulk Benign. This is a hypothesis, not proven.
 
 My comments:
+
+## Prediction before src/train_no_shortcuts.py (Finding 3)
+1. 2017 test: macro-F1 barely changes (about 0.99), many other features still separate attacks.
+2. 2018: improves only a little, to about 0.5 (both attacks and benign look different between networks, not just these features).
+3. LightGBM copes slightly better, as before.

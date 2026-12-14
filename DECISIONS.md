@@ -16,3 +16,9 @@
 ## 2026-12-14: 2018 test set is the deduplicated data
 - **Decision:** The main test uses the deduplicated 2018 data (591,873 rows). Testing on all flows (with duplicates) is an optional extra for later.
 - **Reason:** Test-set duplicates don't cause leakage, but they change class weighting. The deduplicated set is the main one. This replaces the earlier pending plan to report both as equals.
+
+## 2026-12-14: Finding 3: retrain without 6 shortcut features (4 from the paper, 2 by analogy)
+- **Decision:** Retrain Random Forest and LightGBM without Init_Win_bytes_forward, Init_Win_bytes_backward, Fwd Header Length, Bwd Header Length, Total Fwd Packets and min_seg_size_forward (70 features left). Same split, same seed, same settings. Test on 2017 test, 2018 deduplicated and 2018 all flows.
+- **Reason:** Engelen et al. (2021) found that models trained on CIC-IDS2017 learn shortcuts from features created by broken flows ("TCP appendices"). Four of the dropped features are named in that work: Fwd Header Length, Total Fwd Packets, min_seg_size_forward and Init_Win_bytes_forward.
+- **Added by me, not from the paper:** Init_Win_bytes_backward and Bwd Header Length were added as the backward counterparts of the forward features, by analogy. They are not named in Engelen et al. and the choice was not based on 2018 data. Because the paper does not name them, a change in results cannot be credited to the paper's list alone; consider also running with only the four named features.
+- **Rule for this experiment:** one-shot. Do not change the feature list after seeing 2018 results, because that would be tuning on 2018.

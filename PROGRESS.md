@@ -62,3 +62,12 @@
 - Charts: (1) macro-F1 of both models on 2017 test, 2018 deduplicated, 2018 all flows, with the always-Benign baseline; (2) % of broken flows, Benign vs Hulk, 2017 vs 2018; (3) medians of three backward-size features for 2017 Hulk, 2018 Hulk (all), 2018 Hulk with data (log scale).
 - Hypothesis logged in notes.md (not proven): 2017 had more broken Benign (15.1%) than broken Hulk (5.7%), 2018 flips (1.0% vs 82.4%), so the model may have learned "broken-looking = normal".
 - Next step: write the README, or test the hypothesis with a 2017-only check (ask for your prediction first).
+
+## Step 9: Finding 3, retrain without 6 shortcut features (src/train_no_shortcuts.py)
+- Done: ran `python src/train_no_shortcuts.py --seed 42`. Output: results/results_no_shortcuts.txt, results/figures/no_shortcuts_comparison.png, models/*_no_shortcuts.joblib (gitignored). Dropped: Init_Win_bytes_forward/backward, Fwd/Bwd Header Length, Total Fwd Packets, min_seg_size_forward (4 named by Engelen et al. 2021, 2 added by analogy; see DECISIONS.md). 70 features left. One-shot, nothing tuned on 2018.
+- macro-F1 (all 76 features -> 70 features): 2017 test RF 0.9964 -> 0.9948, LightGBM 0.9977 -> 0.9950. 2018 deduplicated RF 0.4302 -> 0.4308, LightGBM 0.4301 -> 0.4301. 2018 all flows RF 0.2997 -> 0.3115, LightGBM 0.2988 -> 0.2988.
+- 2018 attack detection is still near zero: RF caught 114 of 145,254 (deduplicated) and 6,933 of 601,802 (all flows; Hulk 1.50%); LightGBM caught 0 in both. Slowhttptest 0%.
+- 2017 side effects: Bot with LightGBM 49% -> 34%, SQL Injection LightGBM 83% -> 17% (tiny n=59 and n=6).
+- Reading: removing these 6 features cost little on 2017 and gave almost no help on 2018, so they are not the main reason for the failure. Not proven what is; other features can still encode "broken flow" (e.g. byte and packet lengths).
+- Prediction check: 2017 "barely changes, about 0.99": right. 2018 "improves a little, about 0.5": wrong on the number (no real improvement). LightGBM "slightly better": mixed (a hair higher on 2017; on 2018 RF caught a few attacks, LightGBM none).
+- Next step: decide with you (do NOT re-pick features after seeing 2018). Options: run the "only the 4 named features" variant, check the broken-flow hypothesis on 2017 only, or write the README.

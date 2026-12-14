@@ -1,8 +1,8 @@
 """Make the README charts from the numbers in results/*.txt (no numbers typed by hand).
 
 Reads:  results/results_2017.txt, results/results_2018.txt,
-        results/results_2018_extras.txt, results/diagnose_shift.txt
-Writes: results/figures/headline.png, broken_flows.png, hulk_features.png
+        results/results_2018_extras.txt, results/diagnose_shift.txt, results/results_no_shortcuts.txt
+Writes: results/figures/headline.png, broken_flows.png, hulk_features.png, no_shortcuts_comparison.png
 
 No randomness, so no --seed. Usage: python src/make_charts.py
 """
@@ -171,9 +171,52 @@ fig.tight_layout()
 fig.savefig(OUT / "hulk_features.png", dpi=150, facecolor="white")
 plt.close(fig)
 
+
+# ---------------------------------------------------------------- chart 4
+from matplotlib.lines import Line2D
+
+ns = read("results_no_shortcuts.txt")
+new = {}
+for title, sec in re.findall(r"######## ([^:]+):.*?\n(.*?)(?=\n######## |\Z)", ns, re.S):
+    new[title] = macro_f1(sec)
+sets = ["2017 test", "2018 deduplicated", "2018 all flows"]
+old = {"2017 test": f1_17, "2018 deduplicated": f1_18, "2018 all flows": f1_all}
+base = {"2018 deduplicated": base_18, "2018 all flows": base_all}
+MAG, GRN = "#ee7fac", "#008a17"   # validated pair (adjacent slots 5 and 6); values are on every bar
+fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.6), sharey=True)
+labels = ["2017 test\n(same network)", "2018\ndeduplicated", "2018\nall flows"]
+w = 0.36
+for ax, model in zip(axes, ("RandomForest", "LightGBM")):
+    a = [old[s][model] for s in sets]
+    b = [new[s][model] for s in sets]
+    ax.set_ylim(0, 1.1)
+    b1 = ax.bar([i - w / 2 - 0.01 for i in range(3)], a, w, color=MAG)
+    b2 = ax.bar([i + w / 2 + 0.01 for i in range(3)], b, w, color=GRN)
+    for bars in (b1, b2):
+        for r in bars:
+            ax.text(r.get_x() + r.get_width() / 2, r.get_height() + 0.012, f"{r.get_height():.3f}",
+                    ha="center", va="bottom", fontsize=13, fontweight="bold")
+    for i, s_ in enumerate(sets):
+        if s_ in base:
+            ax.plot([i - 0.44, i + 0.44], [base[s_]] * 2, ls="--", lw=2, color=INK, zorder=3)
+    ax.set_xticks(range(3), labels)
+    ax.set_title(model.replace("RandomForest", "Random Forest"), fontsize=17, pad=8)
+    style(ax)
+axes[0].set_ylabel("macro-F1 (higher is better)")
+handles = [plt.Rectangle((0, 0), 1, 1, color=MAG), plt.Rectangle((0, 0), 1, 1, color=GRN),
+           Line2D([0], [0], color=INK, ls="--", lw=2)]
+fig.suptitle("Removing the 6 shortcut features changes almost nothing", fontsize=19,
+             fontweight="bold", y=0.985)
+fig.legend(handles, ["All 76 features", "Without 6 shortcut features", "always predict Benign"],
+           loc="upper center", ncol=3, frameon=False, fontsize=14, bbox_to_anchor=(0.5, 0.935))
+fig.tight_layout(rect=(0, 0, 1, 0.89))
+fig.savefig(OUT / "no_shortcuts_comparison.png", dpi=150, facecolor="white")
+plt.close(fig)
+
 print("Numbers read from results files:")
 print(" macro-F1 2017:", f1_17, " 2018 dedup:", f1_18, " 2018 all:", f1_all)
 print(f" always-Benign baselines: dedup {base_18:.4f}, all flows {base_all:.4f}")
 print(" broken % 2017:", br17, " 2018:", br18)
 print(" medians (2017 Hulk, 2018 Hulk all, 2018 Hulk with data):", med)
+print(" no-shortcut macro-F1:", new)
 print("Saved:", *sorted(p.name for p in OUT.glob("*.png")))
