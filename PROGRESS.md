@@ -6,4 +6,5 @@
 - Columns: 28 names identical; 51 only in 2017; 52 only in 2018. Most are renames of the same measurement. Truly new in 2018: Protocol, Timestamp.
 - Notes: label names differ in spelling between years; 2018 row count is almost exactly Excel's limit (possible truncation); 2017 has duplicate column "Fwd Header Length.1".
 - Prediction check: 80% benign was right; "about 30 different columns" was too low (about 51-52, mostly renames).
-- Next step: decide how to rename columns and which labels to compare (see DECISIONS.md), then build the 2017 training sample.
+- Decision: main experiment is binary (Benign vs Attack), because 2018 has only 2 attack types. We will also report per-attack-type detection rates for 2018. Multi-class can be added later (see DECISIONS.md).
+- Next step: decide how to rename columns and map labels to Benign/Attack, then build the 2017 training sample.
