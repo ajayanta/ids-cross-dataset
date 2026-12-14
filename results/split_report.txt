@@ -1,0 +1,52 @@
+seed=42  sample target=300000  rare-below=1000
+cleaned 2017 rows: 2199004  sample rows: 300000
+rare labels kept completely: ['Heartbleed', 'Infiltration', 'Web Attack - Sql Injection', 'Web Attack - XSS']
+sampling fraction for other labels: 0.1361
+
+== TRAIN: 210000 rows ==
+By Label:
+                              rows
+Label                             
+BENIGN                      177498
+DoS Hulk                     16472
+DDoS                         12200
+DoS GoldenEye                  980
+FTP-Patator                    565
+DoS slowloris                  512
+DoS Slowhttptest               498
+Web Attack - XSS               457
+SSH-Patator                    307
+PortScan                       186
+Web Attack - Brute Force       140
+Bot                            137
+Infiltration                    25
+Web Attack - Sql Injection      15
+Heartbleed                       8
+By Binary:
+Binary
+Benign    177498
+Attack     32502
+
+== TEST: 90000 rows ==
+By Label:
+                             rows
+Label                            
+BENIGN                      76071
+DoS Hulk                     7060
+DDoS                         5228
+DoS GoldenEye                 420
+FTP-Patator                   242
+DoS slowloris                 220
+DoS Slowhttptest              214
+Web Attack - XSS              195
+SSH-Patator                   131
+PortScan                       80
+Web Attack - Brute Force       60
+Bot                            59
+Infiltration                   11
+Web Attack - Sql Injection      6
+Heartbleed                      3
+By Binary:
+Binary
+Benign    76071
+Attack    13929

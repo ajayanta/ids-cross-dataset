@@ -43,3 +43,19 @@
 3. Negative values (-1) in the Init_Win_bytes columns look like a "no value" marker; decide later.
 
    My comments:
+
+## Day 1 – 2018 file truncation check
+
+The 2018 raw file most likely is cut short (not proven). Evidence:
+1. It has exactly 1,048,576 lines (header + 1,048,575 data rows), which is Excel's row limit.
+2. It is not in time order. The last row is at 10:36:33, but SlowHTTPTest flows run until 10:58:08 and Benign flows until 12:58:24, so more rows probably existed.
+3. Time coverage is patchy: 908,339 rows in the 01:00 hour, none from 02:00 to 07:00, only 50 and 111 at 08:00 and 09:00, 139,984 at 10:00, a few dozen after that.
+4. A repeated header line sits at data row 1,000,000, so the file may have been joined from pieces.
+
+The file ends cleanly (full last row, newline at the end), so it is not cut mid-row.
+
+Per-label time ranges (16 Feb 2018): Benign 01:00:32 to 12:58:24; DoS Hulk 01:45:27 to 01:48:44; DoS SlowHTTPTest 10:12:14 to 10:58:08.
+
+Limitation to state in the report: the 2018 test set is probably a partial slice of that day. The 55 unique Slowhttptest flows may partly come from this. Inspect next session together with the Slowhttptest duplicates.
+
+My comments:

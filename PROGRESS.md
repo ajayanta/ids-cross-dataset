@@ -18,3 +18,10 @@
 - Left unchanged: negative values (mostly Init_Win_bytes = -1, which is a "no value" marker).
 - Pending decision: report 2018 results on both deduplicated data (main) and all flows (extra); logged as pending in DECISIONS.md.
 - Next steps: (1) inspect the 2018 Slowhttptest duplicates, (2) finalise the 2018 test-set decision, (3) sample ~300,000 rows from 2017 (with --seed) and train baseline models. Ask for your prediction before running them.
+
+## Step 3: sample and split 2017 (src/sample_split.py)
+- Done: wrote and ran `python src/sample_split.py --seed 42`. Outputs: data/processed/train_2017.parquet (210,000 rows), data/processed/test_2017.parquet (90,000 rows), results/split_report.txt.
+- Method: stratified 300,000-row sample by Label; labels under 1,000 rows kept completely (Heartbleed, Infiltration, SQL Injection, Web Attack XSS); other labels sampled at 13.61%. Then a stratified 70/30 split.
+- Result: train is 177,498 Benign / 32,502 Attack; test is 76,071 Benign / 13,929 Attack. Heartbleed has only 8 train / 3 test rows, SQL Injection 15 / 6, Infiltration 25 / 11.
+- Technical note: the script reads the parquet in chunks because the full file does not fit in memory on this machine.
+- Next step: train baseline models (Random Forest, LightGBM) on train_2017, check on test_2017, then test on 2018. Ask for your prediction before running.
