@@ -37,6 +37,8 @@ An intrusion detector is a program that looks at network traffic and flags attac
 
 Both datasets were created by the Canadian Institute for Cybersecurity (CIC). The dataset paper is Sharafaldin, Lashkari and Ghorbani (2018), "Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization", ICISSP 2018.
 
+Both datasets were downloaded from Kaggle copies, not from the official sites: CIC-IDS2017 from [this Kaggle dataset](https://www.kaggle.com/datasets/shadman1028/cicids2017-official-flow-feature-csv-files) and CSE-CIC-IDS2018 from [this Kaggle dataset](https://www.kaggle.com/datasets/towhidultonmoy/cicids2018). The 2018 file was not compared byte for byte with the official AWS file.
+
 Raw files are large and not stored in this repository. Put them in `data/raw/2017/` and `data/raw/2018/`.
 
 ## Method
@@ -114,7 +116,7 @@ Median values of three backward-size features (log scale, so 0 sits on the basel
 | Bwd Packet Length Max | 5,792 | 0 | 935 |
 | Total Length of Bwd Packets | 11,600 | 0 | 935 |
 
-The features the 2017 models rely on most are Init_Win_bytes_forward (9.6% of importance), Bwd Packet Length Std (7.2%) and Init_Win_bytes_backward (6.9%). A measure of "how often a 2018 value falls outside the 2017 range" turned out too weak, because 2017 values are very spread out, so I rely on the medians above. See `results/diagnose_shift.txt`.
+The features the 2017 models rely on most, by share of model importance (the average of the Random Forest and LightGBM importances, each scaled to sum to 1), are Init_Win_bytes_forward (9.6%), Bwd Packet Length Std (7.2%) and Init_Win_bytes_backward (6.9%). A measure of "how often a 2018 value falls outside the 2017 range" turned out too weak, because 2017 values are very spread out, so I rely on the medians above. See `results/diagnose_shift.txt`.
 
 ### Removing the six shortcut features (Finding 3)
 
@@ -133,7 +135,7 @@ Without the six features, Random Forest flags 114 of 145,254 deduplicated 2018 a
 
 ## Limitations
 
-- The 2018 file is probably cut short. It has exactly 1,048,576 lines, which is Excel's row limit, it is not in time order, and its timestamps have big gaps. It is probably a partial slice of that day.
+- The 2018 file is probably cut short. It has exactly 1,048,576 lines, which is Excel's row limit and it is not in time order. It is probably a partial slice of that day.
 - Only one 2018 day and only two attack types (DoS Hulk and DoS SlowHTTPTest) are used, so the results say little about other attacks.
 - After removing duplicates, DoS Slowhttptest has only 55 flows in 2018, and all are broken (zero bytes). Its detection rate is a weak estimate.
 - Some 2017 classes are too small to judge: Heartbleed (3 test flows), SQL Injection (6) and Infiltration (11).
@@ -167,6 +169,14 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+On Mac or Linux:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
 Put the raw CSV files in `data/raw/2017/` (8 files) and `data/raw/2018/` (1 file). Then run the scripts in this order:
 
 ```powershell
@@ -194,3 +204,4 @@ Memory is tight on large files, so the scripts read data in chunks.
 ## Progress log
 
 - Dec 14, 2026: Explored both datasets, aligned 76 features, cleaned data. Found 22% duplicates in CIC-IDS2017 and 44% in CSE-CIC-IDS2018; DoS Slowhttptest reduced from 139,890 to 55 unique flows.
+- Dec 14, 2026: Finding 1: 2017-trained models collapse on 2018 (macro-F1 0.996-0.998 to 0.43). Finding 2: 82% of 2018 DoS Hulk flows are broken, but data-carrying ones are also missed. Finding 3: removing six known shortcut features does not help.
