@@ -22,3 +22,11 @@
 - **Reason:** Engelen et al. (2021) found that models trained on CIC-IDS2017 learn shortcuts from features created by broken flows ("TCP appendices"). Four of the dropped features are named in that work: Fwd Header Length, Total Fwd Packets, min_seg_size_forward and Init_Win_bytes_forward.
 - **Added by me, not from the paper:** Init_Win_bytes_backward and Bwd Header Length were added as the backward counterparts of the forward features, by analogy. They are not named in Engelen et al. and the choice was not based on 2018 data. Because the paper does not name them, a change in results cannot be credited to the paper's list alone; consider also running with only the four named features.
 - **Rule for this experiment:** one-shot. Do not change the feature list after seeing 2018 results, because that would be tuning on 2018.
+
+## 2026-12-14: Definition of a "broken flow"
+- **Decision:** A flow is "broken" if it has zero total bytes (forward plus backward) or no backward packets. A flow that carries data has bytes and at least one backward packet.
+- **Reason:** These flows carry no real exchange between client and server. They match the fragment and failed-connection problems described by Engelen et al. 2021.
+
+## 2026-12-14: Rare labels are kept in full in the 300,000-row sample
+- **Decision:** In the stratified 300,000-row sample, labels with fewer than 1,000 rows are kept in full (Heartbleed, Infiltration, SQL Injection, Web Attack XSS). The other labels are sampled at the same fraction (13.61%). This is the `--rare-below` argument of src/sample_split.py (default 1000).
+- **Reason:** So very rare attack types don't disappear from training or testing.
