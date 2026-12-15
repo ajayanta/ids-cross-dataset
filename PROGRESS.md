@@ -71,3 +71,11 @@
 - Reading: removing these 6 features cost little on 2017 and gave almost no help on 2018, so they are not the main reason for the failure. Not proven what is; other features can still encode "broken flow" (e.g. byte and packet lengths).
 - Prediction check: 2017 "barely changes, about 0.99": right. 2018 "improves a little, about 0.5": wrong on the number (no real improvement). LightGBM "slightly better": mixed (a hair higher on 2017; on 2018 RF caught a few attacks, LightGBM none).
 - Next step: decide with you (do NOT re-pick features after seeing 2018). Options: run the "only the 4 named features" variant, check the broken-flow hypothesis on 2017 only, or write the README.
+
+## Step 10: README (written and committed 2026-12-14)
+- Done: wrote README.md with the headline, three findings, data sources, method, detailed result tables, charts, limitations, related work, next steps and how to run. All numbers come from results/*.txt. Later commits fixed wording, added Kaggle sources and Mac/Linux setup, and marked the time-gap note as unverified.
+- Next step: position the findings against prior work in the README (see Step 11).
+
+## Step 11: position findings against prior work (README.md)
+- Done: added an AI-assisted-sprint note near the top, a sentence in Key findings linking to earlier reports, two Related work entries (arXiv 2402.10974; Verkerken et al. 2022) and a Limitations bullet on possible 2018 label errors. No numbers changed.
+- Plan for today (not started): (2) sanity check, train and test on 2018, kept separate from the main results; (3) repeat the main experiment with 5 seeds; (4) test the broken-flow hypothesis on 2017 only; (5) update README and charts.

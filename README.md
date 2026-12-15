@@ -2,6 +2,8 @@
 
 **Random Forest and LightGBM detectors trained on CIC-IDS2017 score a macro-F1 of 0.996–0.998 on held-out 2017 data, but only 0.43 on CSE-CIC-IDS2018, which is the same score as a model that always answers "Benign".**
 
+Built as an intensive short project in December 2026 using AI-assisted coding (Claude Code). Research design, decisions and analysis are my own. Work is ongoing; see Next steps.
+
 ![Macro-F1 of both models on three test sets](results/figures/headline.png)
 
 ## The question
@@ -9,6 +11,8 @@
 An intrusion detector is a program that looks at network traffic and flags attacks. Researchers usually train and test it on data from the same network, and the scores look excellent. But a detector that is used in the real world meets traffic from a different network, with different users, tools and settings. This project trains detectors on one public dataset (CIC-IDS2017) and tests them, unchanged, on another (CSE-CIC-IDS2018) to measure how much they lose.
 
 ## Key findings
+
+This confirms earlier reports that models trained on CIC-IDS2017 generalise poorly to CSE-CIC-IDS2018; this project adds a closer look at duplicates, broken flows and shortcut features.
 
 **Finding 1: Near-perfect on 2017, a collapse on 2018.**
 - On a held-out 2017 test split, macro-F1 is 0.9964 (Random Forest) and 0.9977 (LightGBM).
@@ -141,6 +145,7 @@ Without the six features, Random Forest flags 114 of 145,254 deduplicated 2018 a
 - Some 2017 classes are too small to judge: Heartbleed (3 test flows), SQL Injection (6) and Infiltration (11).
 - All results come from one seed (42), with no repeated runs or confidence intervals.
 - The diagnosis is descriptive, not causal. It shows that the traffic differs between networks, not which difference causes the failure.
+- Some 2018 attack labels may be wrong: 82% of DoS Hulk flows carry no data, and prior work reports DoS labelling errors in CSE-CIC-IDS2018.
 
 ## Related work
 
@@ -148,6 +153,8 @@ Without the six features, Random Forest flags 114 of 145,254 deduplicated 2018 a
 - Engelen, Rimmer and Joosen (2021). *Troubleshooting an Intrusion Detection Dataset: the CICIDS2017 Case Study.* They found flow-construction errors ("TCP appendices") and labelling problems in CIC-IDS2017.
 - Liu, Engelen, Lynar, Essam and Joosen (2022). *Error Prevalence in NIDS datasets: A Case Study on CIC-IDS-2017 and CSE-CIC-IDS-2018.* IEEE CNS 2022, pp. 254-262. DOI: [10.1109/CNS56114.2022.9947235](https://doi.org/10.1109/CNS56114.2022.9947235).
 - Leevy and Khoshgoftaar (2020). *A survey and analysis of intrusion detection models based on CSE-CIC-IDS2018 Big Data.* Journal of Big Data. DOI: [10.1186/s40537-020-00382-x](https://doi.org/10.1186/s40537-020-00382-x).
+- *On the Cross-Dataset Generalization of Machine Learning for Network Intrusion Detection.* arXiv 2402.10974 (2024). Cross-dataset tests on CIC-IDS2017, CSE-CIC-IDS2018 and corrected versions.
+- Verkerken et al. (2022). *Towards Model Generalization for Intrusion Detection: Unsupervised Machine Learning Techniques.* Journal of Network and Systems Management. About 25.6% average accuracy drop in inter-dataset evaluation.
 - [BCCC-CSE-CIC-IDS2018](https://www.yorku.ca/research/bccc/ucs-technical/cybersecurity-datasets-cds/large-scale-intrusion-detection-dataset-bccc-cse-cic-ids2018/) (York University). An enhanced version of CSE-CIC-IDS2018 with relabelled DoS attacks.
 
 ## Next steps
