@@ -1,0 +1,139 @@
+Broken-flow hypothesis test, 2017 data only. seed=42. Test split: 90000 rows (14322 broken).
+broken = zero total bytes OR no backward packets; carries data = neither.
+
+1. Share of broken flows per label (2017 test split)
+Label                             rows  broken  broken %
+BENIGN                           76071   11452     15.1%
+Bot                                 59       0      0.0%
+DDoS                              5228    1894     36.2%
+DoS GoldenEye                      420     107     25.5%
+DoS Hulk                          7060     400      5.7%
+DoS Slowhttptest                   214     123     57.5%
+DoS slowloris                      220      68     30.9%
+FTP-Patator                        242       1      0.4%
+Heartbleed                           3       0      0.0%
+Infiltration                        11       0      0.0%
+PortScan                            80      21     26.2%
+SSH-Patator                        131       9      6.9%
+Web Attack - Brute Force            60      55     91.7%
+Web Attack - Sql Injection           6       3     50.0%
+Web Attack - XSS                   195     189     96.9%
+ALL Benign                       76071   11452     15.1%
+ALL attacks                      13929    2870     20.6%
+Of all broken flows, 80.0% are Benign (14322 broken flows in total).
+
+2. % predicted Attack, broken vs carries data (saved seed-42 models)
+--- RandomForest ---
+Label                                     broken (n)        carries data (n)
+BENIGN [false alarm]                   0.28% (11452)           0.02% (64619)
+Bot                                          n/a (0)             50.85% (59)
+DDoS                                   99.63% (1894)           99.88% (3334)
+DoS GoldenEye                           95.33% (107)            99.68% (313)
+DoS Hulk                                90.25% (400)           99.97% (6660)
+DoS Slowhttptest                        96.75% (123)             95.60% (91)
+DoS slowloris                           100.00% (68)           100.00% (152)
+FTP-Patator                              100.00% (1)           100.00% (241)
+Heartbleed                                   n/a (0)             100.00% (3)
+Infiltration                                 n/a (0)             90.91% (11)
+PortScan                                100.00% (21)             94.92% (59)
+SSH-Patator                               55.56% (9)            99.18% (122)
+Web Attack - Brute Force                 94.55% (55)              80.00% (5)
+Web Attack - Sql Injection                 0.00% (3)               0.00% (3)
+Web Attack - XSS                        96.83% (189)              50.00% (6)
+ALL ATTACKS (recall)                   97.53% (2870)          99.53% (11059)
+  gap in recall (carries data minus broken): +2.00 percentage points
+
+--- LightGBM ---
+Label                                     broken (n)        carries data (n)
+BENIGN [false alarm]                   0.24% (11452)           0.03% (64619)
+Bot                                          n/a (0)             49.15% (59)
+DDoS                                   99.63% (1894)           99.91% (3334)
+DoS GoldenEye                           97.20% (107)           100.00% (313)
+DoS Hulk                                98.75% (400)          100.00% (6660)
+DoS Slowhttptest                        99.19% (123)             98.90% (91)
+DoS slowloris                           100.00% (68)           100.00% (152)
+FTP-Patator                              100.00% (1)           100.00% (241)
+Heartbleed                                   n/a (0)             100.00% (3)
+Infiltration                                 n/a (0)             90.91% (11)
+PortScan                                100.00% (21)             98.31% (59)
+SSH-Patator                               66.67% (9)            99.18% (122)
+Web Attack - Brute Force                 98.18% (55)             100.00% (5)
+Web Attack - Sql Injection                66.67% (3)             100.00% (3)
+Web Attack - XSS                        98.94% (189)              50.00% (6)
+ALL ATTACKS (recall)                   99.20% (2870)          99.64% (11059)
+  gap in recall (carries data minus broken): +0.44 percentage points
+
+3. Mean predicted Attack probability, broken vs carries data (1.0 = sure it is an attack)
+--- RandomForest ---
+Label                                     broken (n)        carries data (n)
+BENIGN                                0.0097 (11452)          0.0013 (64619)
+Bot                                          n/a (0)             0.5258 (59)
+DDoS                                   0.9956 (1894)           0.9984 (3334)
+DoS GoldenEye                           0.9361 (107)            0.9870 (313)
+DoS Hulk                                0.8956 (400)           0.9989 (6660)
+DoS Slowhttptest                        0.8850 (123)             0.9489 (91)
+DoS slowloris                            0.9994 (68)            0.9898 (152)
+FTP-Patator                               0.8400 (1)            0.9933 (241)
+Heartbleed                                   n/a (0)              0.8967 (3)
+Infiltration                                 n/a (0)             0.7055 (11)
+PortScan                                 0.9805 (21)             0.9311 (59)
+SSH-Patator                               0.4878 (9)            0.9862 (122)
+Web Attack - Brute Force                 0.9280 (55)              0.8800 (5)
+Web Attack - Sql Injection                0.3600 (3)              0.2033 (3)
+Web Attack - XSS                        0.9476 (189)              0.5417 (6)
+
+--- LightGBM ---
+Label                                     broken (n)        carries data (n)
+BENIGN                                0.0045 (11452)          0.0007 (64619)
+Bot                                          n/a (0)             0.5517 (59)
+DDoS                                   0.9951 (1894)           0.9991 (3334)
+DoS GoldenEye                           0.9449 (107)            0.9984 (313)
+DoS Hulk                                0.9581 (400)           0.9998 (6660)
+DoS Slowhttptest                        0.8868 (123)             0.9731 (91)
+DoS slowloris                            0.9755 (68)            0.9960 (152)
+FTP-Patator                               0.9542 (1)            0.9936 (241)
+Heartbleed                                   n/a (0)              0.9608 (3)
+Infiltration                                 n/a (0)             0.8381 (11)
+PortScan                                 0.9899 (21)             0.9336 (59)
+SSH-Patator                               0.6199 (9)            0.9907 (122)
+Web Attack - Brute Force                 0.9813 (55)              0.9652 (5)
+Web Attack - Sql Injection                0.6763 (3)              0.7198 (3)
+Web Attack - XSS                        0.9790 (189)              0.5435 (6)
+
+4. Decision tree, max depth 3, trained on 2017 train split (class 0 = Benign, 1 = Attack)
+macro-F1 on 2017 test split: 0.9535
+
+|--- Bwd Packet Length Std <= 1495.69
+|   |--- Bwd Packets/s <= 0.03
+|   |   |--- Total Fwd Packets <= 3.50
+|   |   |   |--- weights: [14554.00, 853.00] class: 0
+|   |   |--- Total Fwd Packets >  3.50
+|   |   |   |--- weights: [1271.00, 5688.00] class: 1
+|   |--- Bwd Packets/s >  0.03
+|   |   |--- FIN Flag Count <= 0.50
+|   |   |   |--- weights: [159943.00, 2155.00] class: 0
+|   |   |--- FIN Flag Count >  0.50
+|   |   |   |--- weights: [1488.00, 767.00] class: 0
+|--- Bwd Packet Length Std >  1495.69
+|   |--- Init_Win_bytes_backward <= 223.00
+|   |   |--- weights: [152.00, 0.00] class: 0
+|   |--- Init_Win_bytes_backward >  223.00
+|   |   |--- Init_Win_bytes_backward <= 244.50
+|   |   |   |--- weights: [5.00, 23034.00] class: 1
+|   |   |--- Init_Win_bytes_backward >  244.50
+|   |   |   |--- weights: [85.00, 5.00] class: 0
+
+
+Features used by the tree: Bwd Packet Length Std, Bwd Packets/s, FIN Flag Count, Init_Win_bytes_backward, Total Fwd Packets
+'No reply' features checked: Total Backward Packets, Total Length of Bwd Packets, Bwd Packet Length Max, Bwd Packet Length Min, Bwd Packet Length Mean, Bwd Packet Length Std, Avg Bwd Segment Size, Subflow Bwd Packets, Subflow Bwd Bytes, Bwd Packets/s
+Benign leaves reached through a LOW 'no reply' value: 3
+  - Bwd Packet Length Std <= 1495.69 AND Bwd Packets/s <= 0.03 AND Total Fwd Packets <= 3.50
+  - Bwd Packet Length Std <= 1495.69 AND Bwd Packets/s > 0.03 AND FIN Flag Count <= 0.50
+  - Bwd Packet Length Std <= 1495.69 AND Bwd Packets/s > 0.03 AND FIN Flag Count > 0.50
+
+5. Verdict against the criteria fixed before running
+(a) broken attacks detected more than 5 pp worse than data-carrying attacks, for BOTH models: RandomForest gap +2.00 pp, LightGBM gap +0.44 pp  -> NOT MET
+(b) depth-3 tree sends flows to Benign via a low 'no reply' feature: 3 such Benign leaf/leaves  -> MET
+VERDICT: PARTLY SUPPORTED
+
+Caveats: 2017 only, so this tests what the models learned, not what happens on 2018. 'Broken attacks' are mostly large classes; small attack types have few broken rows (see section 2 counts).

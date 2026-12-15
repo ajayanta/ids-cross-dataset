@@ -104,3 +104,8 @@ My comments:
 2. 2018 macro-F1 stays near 0.43 for every seed, because the failure is structural (the network difference), not by chance.
 3. (Added by the user before results were seen, while the run was in progress.) Attack recall on 2018 will stay near 0% for every seed; on 2017 it will stay above 99%.
 (No prediction given for the rare classes.)
+
+## Prediction before src/test_broken_hypothesis.py (broken-flow hypothesis, 2017 only)
+1. Verdict: only PARTLY supported.
+2. Reason: in 2017 broken attacks were still detected 90-99%, so the models do not simply call all broken flows Benign; they use other features too.
+3. The simple depth-3 tree might still use "no reply" as one cue for Benign.
