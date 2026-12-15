@@ -118,3 +118,10 @@
 - Reading: the explanation "2018 Hulk looks like normal 2017 traffic" is supported for 79% of 2018 Hulk. It does not cover the other 21% (about 30,000 flows), which are also missed (Step 6: data-carrying Hulk detected 0%).
 - Prediction check: ">90% Benign in the 2017 training data": right (97.8%). "The model learned this exact pattern as normal": mostly right for 2018, but partly too strong, because LightGBM still catches 2017 Hulk with this pattern.
 - Next step: update README and charts (Steps 12-15). Possible follow-up needing a design decision from you: compare matching 2017 Hulk vs matching 2018 Hulk on other features (diagnosis only), and look at the 21% of 2018 Hulk outside the pattern.
+
+## Step 16: README and charts updated with Steps 12-15 (src/make_charts.py)
+- Done: rewrote Key findings (short summary, Finding 1 with 5-seed means ± std, sanity check, Findings 2-3, broken-flow hypothesis, Finding 4 last). Added detailed-result sections for the five seeds, sanity check, broken-flow test and Hulk pattern. Updated Limitations, Next steps, How to run and the progress log.
+- Charts: headline.png now shows 5-seed means with ±1 std whiskers; new hulk_pattern.png (label mix of matching 2017 training flows; share of 2018 Hulk matching and predicted Benign). make_charts.py reads the numbers from results/multi_seed.txt and results/hulk_pattern.txt; none typed by hand.
+- Wording choices: the unexplained 20.9% of 2018 Hulk is called "outside the pattern" (about 30,400 flows), not "data-carrying" (25,548 flows; a different, overlapping set). The pattern is described as matching 79.1% of 2018 Hulk flows, not as "explaining 79% of the failure".
+- Next step: compare 2017 and 2018 Hulk flows inside the pattern on all other features (diagnosis only; ask for your prediction first), then look at the 20.9% outside the pattern.
+

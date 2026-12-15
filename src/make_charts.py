@@ -1,8 +1,10 @@
 """Make the README charts from the numbers in results/*.txt (no numbers typed by hand).
 
 Reads:  results/results_2017.txt, results/results_2018.txt,
-        results/results_2018_extras.txt, results/diagnose_shift.txt, results/results_no_shortcuts.txt
-Writes: results/figures/headline.png, broken_flows.png, hulk_features.png, no_shortcuts_comparison.png
+        results/results_2018_extras.txt, results/diagnose_shift.txt, results/results_no_shortcuts.txt,
+        results/multi_seed.txt, results/hulk_pattern.txt
+Writes: results/figures/headline.png, broken_flows.png, hulk_features.png, no_shortcuts_comparison.png,
+        hulk_pattern.png
 
 No randomness, so no --seed. Usage: python src/make_charts.py
 """
@@ -58,6 +60,16 @@ base_18 = always_benign_f1(*cnt(t18))
 base_all = always_benign_f1(*cnt(all_block))
 
 
+# 5-seed summary: {(model, test set): (mean macro-F1, std)}
+ms_txt = read("multi_seed.txt")
+ms_txt = ms_txt[ms_txt.index("SUMMARY"):ms_txt.index("PER SEED")]
+ms = {}
+for m, tset, mean, std in re.findall(
+        r"^(RandomForest|LightGBM)\s+(2017 test|2018 dedup|2018 all flows)\s+([\d.]+) \+/- ([\d.]+)", ms_txt, re.M):
+    ms[(m, tset)] = (float(mean), float(std))
+n_seeds = len(re.findall(r"^---- seed", read("multi_seed.txt"), re.M))
+
+
 def broken_pct(section_title):
     """{'BENIGN': %, 'DoS Hulk': %} from one 'Broken-flow check: <title>' table."""
     start = tex.index(f"Broken-flow check: {section_title}")
@@ -98,25 +110,34 @@ def bar_labels(ax, bars, fmt, pad_frac=0.012):
 
 
 # ---------------------------------------------------------------- chart 1
+# Bars = mean macro-F1 over the seeds in results/multi_seed.txt; whiskers = +/- 1 std.
 fig, ax = plt.subplots(figsize=(11, 6.8))
 groups = ["2017 test\n(same network)", "2018 deduplicated\n(new network)", "2018 all flows\n(new network)"]
-rf = [f1_17["RandomForest"], f1_18["RandomForest"], f1_all["RandomForest"]]
-lg = [f1_17["LightGBM"], f1_18["LightGBM"], f1_all["LightGBM"]]
+keys = ["2017 test", "2018 dedup", "2018 all flows"]
+rf = [ms[("RandomForest", k)] for k in keys]
+lg = [ms[("LightGBM", k)] for k in keys]
 w = 0.34
 xs = range(3)
 ax.set_ylim(0, 1.12)
-b1 = ax.bar([x - w / 2 - 0.01 for x in xs], rf, w, color=BLUE, label="Random Forest")
-b2 = ax.bar([x + w / 2 + 0.01 for x in xs], lg, w, color=ORANGE, label="LightGBM")
-bar_labels(ax, b1, lambda v: f"{v:.3f}")
-bar_labels(ax, b2, lambda v: f"{v:.3f}")
+err = dict(ecolor=INK, capsize=5, elinewidth=1.8, capthick=1.8)
+b1 = ax.bar([x - w / 2 - 0.01 for x in xs], [v[0] for v in rf], w, yerr=[v[1] for v in rf],
+            color=BLUE, label="Random Forest", error_kw=err)
+b2 = ax.bar([x + w / 2 + 0.01 for x in xs], [v[0] for v in lg], w, yerr=[v[1] for v in lg],
+            color=ORANGE, label="LightGBM", error_kw=err)
+for bars, vals in ((b1, rf), (b2, lg)):
+    for b, (mean, std) in zip(bars, vals):
+        ax.text(b.get_x() + b.get_width() / 2, mean + std + 0.012, f"{mean:.3f}",
+                ha="center", va="bottom", fontsize=15, fontweight="bold", color=INK)
 for x, base in ((1, base_18), (2, base_all)):   # "always predict Benign" reference lines
     ax.plot([x - 0.42, x + 0.42], [base, base], ls="--", lw=2, color=INK, zorder=3)
     ax.text(x, base + 0.085, f"- - -  always predict Benign: {base:.2f}", ha="center", va="bottom",
             fontsize=12.5, color=INK, zorder=4)
 ax.set_xticks(list(xs), groups)
-ax.set_ylabel("macro-F1 (higher is better)")
+ax.set_ylabel(f"macro-F1, mean of {n_seeds} seeds (higher is better)")
 ax.set_title("Detectors trained on CIC-IDS2017 fail on CSE-CIC-IDS2018", pad=18)
 ax.legend(loc="upper right", frameon=False, fontsize=15, ncol=2, bbox_to_anchor=(1, 1.0))
+ax.text(0.0, -0.17, "Whiskers: +/- 1 standard deviation over seeds (tiny, so barely visible).",
+        transform=ax.transAxes, fontsize=11.5, color=SOFT)
 style(ax)
 fig.tight_layout()
 fig.savefig(OUT / "headline.png", dpi=150, facecolor="white")
@@ -213,10 +234,62 @@ fig.tight_layout(rect=(0, 0, 1, 0.89))
 fig.savefig(OUT / "no_shortcuts_comparison.png", dpi=150, facecolor="white")
 plt.close(fig)
 
+# ---------------------------------------------------------------- chart 5 (Hulk pattern)
+hp = read("hulk_pattern.txt")
+sec1 = hp[hp.index("1. 2017 TRAINING"):hp.index("2. 2018 DoS Hulk")]
+rows = {}
+for lab, n in re.findall(r"^(\S.*?)\s{2,}(\d+)\s+[\d.]+%\s+\d+\s+[\d.]+%\s*$", sec1, re.M):
+    rows[lab.strip()] = int(n)
+total = rows.pop("ALL")
+mix = [("Benign", rows["BENIGN"]), ("DoS Hulk", rows["DoS Hulk"])]
+mix.append(("Other attacks", total - rows["BENIGN"] - rows["DoS Hulk"]))
+m_hulk = re.search(r"(\d+) of (\d+) \(([\d.]+)%\)", hp)
+n_match, n_hulk = int(m_hulk.group(1)), int(m_hulk.group(2))
+pred_benign = [float(x) for x in re.findall(r"matching 2018 Hulk flows: ([\d.]+)% predicted Benign", hp)]
+assert len(pred_benign) == 2   # Random Forest first, then LightGBM
+
+fig, (axa, axb) = plt.subplots(1, 2, figsize=(14, 6.4), gridspec_kw={"width_ratios": [1, 1.15]})
+cols = [GRN, VIOLET, YELLOW]
+vals = [100 * n / total for _, n in mix]
+bars = axa.bar([m[0] for m in mix], vals, color=cols, width=0.6)
+axa.set_ylim(0, 118)
+for b, v, (_, n) in zip(bars, vals, mix):
+    axa.text(b.get_x() + b.get_width() / 2, v + 2, f"{v:.1f}%\n({n:,})", ha="center", va="bottom",
+             fontsize=14, fontweight="bold")
+axa.set_ylabel("% of matching flows")
+axa.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f}%"))
+axa.set_title(f"(a) 2017 training flows that\nmatch the pattern (n={total:,})", fontsize=16, pad=10)
+style(axa)
+
+bl = ["2018 Hulk flows\nmatching the pattern", "of those, predicted\nBenign: Random Forest",
+      "of those, predicted\nBenign: LightGBM"]
+bv = [100 * n_match / n_hulk, pred_benign[0], pred_benign[1]]
+bars = axb.bar(bl, bv, color=[AQUA, BLUE, ORANGE], width=0.6)
+axb.set_ylim(0, 118)
+for b, v in zip(bars, bv):
+    axb.text(b.get_x() + b.get_width() / 2, v + 2, f"{v:.1f}%" if b is bars[0] else f"{v:.2f}%",
+             ha="center", va="bottom", fontsize=14, fontweight="bold")
+axb.text(0, bv[0] / 2, f"{n_match:,}\nof {n_hulk:,}", ha="center", va="center", fontsize=13, color="white",
+         fontweight="bold")
+axb.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f}%"))
+axb.set_title("(b) 2018 Hulk flows and the models' answers", fontsize=16, pad=10)
+axb.tick_params(axis="x", labelsize=12.5)
+style(axb)
+fig.suptitle("79% of 2018 Hulk looks like very common 2017 Benign traffic".replace("79%", f"{bv[0]:.0f}%"),
+             fontsize=19, fontweight="bold", y=0.99)
+fig.text(0.5, 0.005, "Pattern: 0 backward packets, at most 3 forward packets, duration under 0.1 s. "
+         "Read from 2018 medians, so it explains the failure but is not a generalisation test.",
+         ha="center", fontsize=11.5, color=SOFT)
+fig.tight_layout(rect=(0, 0.03, 1, 0.95))
+fig.savefig(OUT / "hulk_pattern.png", dpi=150, facecolor="white")
+plt.close(fig)
+
 print("Numbers read from results files:")
 print(" macro-F1 2017:", f1_17, " 2018 dedup:", f1_18, " 2018 all:", f1_all)
 print(f" always-Benign baselines: dedup {base_18:.4f}, all flows {base_all:.4f}")
 print(" broken % 2017:", br17, " 2018:", br18)
 print(" medians (2017 Hulk, 2018 Hulk all, 2018 Hulk with data):", med)
 print(" no-shortcut macro-F1:", new)
+print(" multi-seed summary:", ms)
+print(" hulk pattern:", mix, n_match, n_hulk, pred_benign)
 print("Saved:", *sorted(p.name for p in OUT.glob("*.png")))

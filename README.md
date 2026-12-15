@@ -14,21 +14,44 @@ An intrusion detector is a program that looks at network traffic and flags attac
 
 This confirms earlier reports that models trained on CIC-IDS2017 generalise poorly to CSE-CIC-IDS2018; this project adds a closer look at duplicates, broken flows and shortcut features.
 
-**Finding 1: Near-perfect on 2017, a collapse on 2018.**
-- On a held-out 2017 test split, macro-F1 is 0.9964 (Random Forest) and 0.9977 (LightGBM).
-- On the deduplicated 2018 test set (591,873 flows), macro-F1 is 0.4302 and 0.4301. LightGBM flags none of the 145,254 attacks, and Random Forest flags 15.
-- A model that always says "Benign" scores 0.4301 on this set, so the detectors are no better than not looking at all.
-- Using all 1,048,574 flows of the 2018 file, duplicates included, gives the same collapse (macro-F1 0.2997 and 0.2988). So removing duplicates is not the cause.
+**In short:** detectors that are near-perfect on CIC-IDS2017 (macro-F1 ≈ 0.997) collapse to the level of always predicting Benign on CSE-CIC-IDS2018 (≈ 0.43), stable across 5 seeds. Each network is easy on its own (2018 → 2018 scores 1.0), so the problem is moving between networks. 79% of 2018 DoS Hulk flows, which both models almost never flag, match a simple pattern (no reply, ≤ 3 forward packets, < 0.1 s) that is 97.8% Benign in the 2017 training data.
 
-**Finding 2: Most 2018 attacks are broken flows, but that is not the whole story.**
+**Finding 1: Near-perfect on 2017, a collapse on 2018 (stable across 5 seeds).**
+- I repeated the whole experiment with 5 seeds (a new 300,000-flow sample, a new train/test split and new model randomness each time). Numbers below are mean ± standard deviation.
+- On a held-out 2017 test split, macro-F1 is 0.9963 ± 0.0002 (Random Forest) and 0.9979 ± 0.0002 (LightGBM).
+- On the deduplicated 2018 test set (591,873 flows), macro-F1 is 0.4308 ± 0.0005 and 0.4303 ± 0.0003. Attack recall is 0.07% ± 0.04 (Random Forest) and 0.02% ± 0.03 (LightGBM). The best single seed flagged 161 of the 145,254 attacks.
+- A model that always says "Benign" scores 0.4301 on this set, so the detectors are no better than not looking at all.
+- Using all 1,048,574 flows of the 2018 file, duplicates included, gives the same collapse (0.3042 ± 0.0033 and 0.2988 ± 0.0001). So removing duplicates is not the cause.
+- Limit: the seeds change the 2017 sample, the split and the model randomness. The 2018 test set is the same every time, so this shows the result is stable on the training side, not across different 2018 data.
+
+**Sanity check: each network is easy on its own; the problem is moving between them.**
+- I trained both models on 2018 and tested them on a held-out part of 2018. macro-F1 is 1.0000 for both, and DoS Hulk and Slowhttptest are detected 100.00% of the time.
+- So the cleaned 2018 data and my column matching are fine, and the 2017 to 2018 failure is not a pipeline bug.
+- Caveat: a random split inside one file is an easy test (same network, same time window, near-twin flows). A perfect score shows the data can be learned, not that the model generalises. This is a labelled exception to "2018 is test-only"; nothing from it feeds the main experiment.
+
+**Finding 2: Most 2018 Hulk flows are broken, but even the ones that carry data are missed.**
 - I call a flow "broken" if it has zero bytes or no reply packets. 82.4% of deduplicated 2018 DoS Hulk flows are broken, against 5.7% of 2017 DoS Hulk flows in the 2017 test split.
 - Even the 25,548 2018 Hulk flows that do carry data are detected 0.00% of the time by both models. 2017 Hulk flows that carry data are detected 99.97% (Random Forest) and 100.00% (LightGBM) of the time.
 - A typical 2017 Hulk flow gets large server replies (median Bwd Packet Length Mean 1,932). A typical 2018 Hulk flow gets none (median 0). Benign traffic also looks different between the two networks (for example, median Packet Length Std is 35 in 2017 and 317 in 2018).
-- **Hypothesis, not proven:** in 2017, 15.1% of Benign flows are broken, against 5.7% of Hulk flows. In 2018 this flips (1.0% of Benign against 82.4% of Hulk). The 2017 models may have learned that "broken-looking" means "normal", which could help explain why they call 2018 Hulk Benign. I have not tested this yet.
 
-**Finding 3: Removing known shortcut features barely changes anything.**
+**Finding 3: Removing six known shortcut features doesn't help.**
 - Engelen et al. (2021) report that models on CIC-IDS2017 can learn shortcuts from broken flows ("TCP appendices"). I removed six features: four named in that work (Fwd Header Length, Total Fwd Packets, min_seg_size_forward, Init_Win_bytes_forward) and two I added by analogy as their backward counterparts (Init_Win_bytes_backward, Bwd Header Length). The choice did not use 2018 data.
-- On 2017, macro-F1 dropped by only 0.0016 (Random Forest) and 0.0027 (LightGBM). On 2018 deduplicated it stayed at 0.4308 (Random Forest) and 0.4301 (LightGBM). So these features are not the main cause of the failure.
+- On 2017, macro-F1 dropped by only 0.0016 (Random Forest) and 0.0027 (LightGBM). On 2018 deduplicated it stayed at 0.4308 (Random Forest) and 0.4301 (LightGBM). So these features are not the main cause of the failure. This run used seed 42 only.
+
+**Broken-flow hypothesis: only partly supported, and not the main explanation.**
+- The idea: in 2017, broken flows are mostly Benign (15.1% of Benign flows are broken, against 5.7% of Hulk), so the models may have learned "broken-looking means normal". I fixed the success criteria in DECISIONS.md before running the test, on 2017 data only.
+- The premise holds: 80.0% of broken 2017 test flows are Benign.
+- But the models do not use it as a rule. Broken 2017 attacks are still caught 97.53% (Random Forest) and 99.20% (LightGBM) of the time, against 99.53% and 99.64% for attacks that carry data. The gap (2.00 and 0.44 percentage points) is far below the 5-point threshold I set.
+- A small decision tree trained on 2017 does send some flows to Benign through a "no reply" feature, but only weakly: just one of its three qualifying leaves is a real no-reply cue.
+- Verdict: PARTLY SUPPORTED. It cannot be the main reason for the 2018 collapse. What is left open is that 2018 Hulk flows are broken in a different way (2 forward packets, 0 backward, 32 ms) from the broken 2017 flows, which the models never saw. Finding 4, next, looks at exactly that.
+
+**Finding 4: 79% of 2018 Hulk flows match a simple pattern that is almost all Benign in 2017.**
+- The pattern is: 0 backward packets, at most 3 forward packets, and a duration under 0.1 seconds. In the 2017 training data, 97.8% of flows matching it are Benign (10,993 of 11,235).
+- 114,787 of the 145,199 deduplicated 2018 Hulk flows (79.1%) match it. Random Forest calls 99.99% of them Benign and LightGBM calls 100.00% Benign.
+- So most of the failure sits in flows that look, on these three features, like a very common kind of 2017 Benign flow.
+- Limit 1: I read the pattern from the typical 2018 Hulk flow (its medians), so this explains the failure but is not a fair generalisation test.
+- Limit 2: it is not a rule the models follow blindly. On the 2017 test split, matching Hulk flows are called Benign only 6.9% of the time by LightGBM (50% by Random Forest, from just 72 flows). The 2018 Hulk flows in the pattern must differ from the 2017 ones on other features, and I have not checked which.
+- Limit 3: the other 20.9% of 2018 Hulk flows (about 30,400) do not match the pattern and are also missed. They are not explained yet.
 
 ## Data
 
@@ -137,14 +160,84 @@ The features the 2017 models rely on most, by share of model importance (the ave
 
 Without the six features, Random Forest flags 114 of 145,254 deduplicated 2018 attacks and 6,933 of 601,802 attacks in the all-flows set (1.50% of Hulk). LightGBM flags none. Full per-class numbers are in `results/results_no_shortcuts.txt`.
 
+### Five seeds (Finding 1)
+
+![Macro-F1, mean of 5 seeds](results/figures/headline.png)
+
+Seeds 42, 1, 2, 3 and 4. Mean ± standard deviation of the 5 seeds. The seed-42 run reproduces the earlier single-seed numbers exactly. Full per-seed tables are in `results/multi_seed.txt`.
+
+| Test set | Model | macro-F1 | Attack recall |
+|---|---|---|---|
+| 2017 test | Random Forest | 0.9963 ± 0.0002 | 99.11% ± 0.06 |
+| 2017 test | LightGBM | 0.9979 ± 0.0002 | 99.54% ± 0.03 |
+| 2018 deduplicated | Random Forest | 0.4308 ± 0.0005 | 0.07% ± 0.04 |
+| 2018 deduplicated | LightGBM | 0.4303 ± 0.0003 | 0.02% ± 0.03 |
+| 2018 all flows | Random Forest | 0.3042 ± 0.0033 | 0.48% ± 0.30 |
+| 2018 all flows | LightGBM | 0.2988 ± 0.0001 | 0.00% ± 0.01 |
+
+Across seeds, Random Forest flagged 62 to 161 of the 145,254 deduplicated 2018 attacks and LightGBM flagged 0 to 86. Both are essentially zero.
+
+### Sanity check: train and test on 2018
+
+Deduplicated 2018, stratified 70/30 split (414,311 train, 177,562 test), same 76 features, seed 42. Output: `results/sanity_2018.txt`.
+
+| Model | macro-F1 | Benign false alarms | DoS Hulk detected | Slowhttptest detected |
+|---|---|---|---|---|
+| Random Forest | 1.0000 | 5 of 133,986 | 100.00% (n=43,560) | 100.00% (n=16) |
+| LightGBM | 1.0000 | 0 of 133,986 | 100.00% (n=43,560) | 100.00% (n=16) |
+
+Slowhttptest rests on 16 test flows, so it is a weak estimate. The caveat is in Key findings.
+
+### Broken-flow hypothesis test (2017 only)
+
+2017 test split (90,000 flows), saved seed-42 models, 2018 not read. Output: `results/broken_hypothesis.txt`.
+
+| Attack recall | Broken flows | Flows carrying data | Gap |
+|---|---|---|---|
+| All attacks, Random Forest | 97.53% (n=2,870) | 99.53% (n=11,059) | 2.00 points |
+| All attacks, LightGBM | 99.20% (n=2,870) | 99.64% (n=11,059) | 0.44 points |
+| DoS Hulk, Random Forest | 90.25% (n=400) | 99.97% (n=6,660) | 9.72 points |
+| DoS Hulk, LightGBM | 98.75% (n=400) | 100.00% (n=6,660) | 1.25 points |
+
+Benign flows wrongly flagged as Attack: 0.28% of broken ones and 0.02% of data-carrying ones (Random Forest); 0.24% and 0.03% (LightGBM).
+
+| Criterion (fixed before running) | Result |
+|---|---|
+| (a) Broken attacks detected more than 5 points worse than data-carrying attacks, for both models | Not met (2.00 and 0.44 points) |
+| (b) A depth-3 decision tree sends flows to Benign through a low "no reply" feature | Met, weakly (3 leaves count, but only one is a true no-reply cue; my code rule was looser than I intended) |
+| Verdict | Partly supported |
+
+Per-type gaps exist for small groups (for example SSH-Patator with Random Forest, 55.6% broken against 99.2% with data, on 9 broken flows), but they are small samples and not seen in both models.
+
+### The 2018 Hulk pattern (Finding 4)
+
+![Hulk pattern](results/figures/hulk_pattern.png)
+
+Pattern and success criteria fixed in DECISIONS.md before running: Total Backward Packets = 0, Total Fwd Packets <= 3, Flow Duration < 0.1 s. Nothing was trained or tuned. Output: `results/hulk_pattern.txt`.
+
+| Check | Result |
+|---|---|
+| 2017 training flows matching the pattern | 11,235 of 210,000 (5.3%) |
+| ...of which Benign | 10,993 (97.8%) |
+| ...of which DoS Hulk | 207 (1.8%) |
+| 2018 deduplicated Hulk flows matching the pattern | 114,787 of 145,199 (79.1%) |
+| ...predicted Benign by Random Forest | 99.99% |
+| ...predicted Benign by LightGBM | 100.00% |
+| Verdict (both criteria met) | Supported |
+
+On the 2017 test split (flows the models did not train on), matching flows are still separated: DoS Hulk is called Benign 50.00% (Random Forest, n=72) and 6.94% (LightGBM) of the time. Most attack types here have only 1 to 14 matching flows, so those rates are rough.
+
 ## Limitations
 
 - The 2018 file is probably cut short. It has exactly 1,048,576 lines, which is Excel's row limit and it is not in time order. It is probably a partial slice of that day.
 - Only one 2018 day and only two attack types (DoS Hulk and DoS SlowHTTPTest) are used, so the results say little about other attacks.
 - After removing duplicates, DoS Slowhttptest has only 55 flows in 2018, and all are broken (zero bytes). Its detection rate is a weak estimate.
 - Some 2017 classes are too small to judge: Heartbleed (3 test flows), SQL Injection (6) and Infiltration (11).
-- All results come from one seed (42), with no repeated runs or confidence intervals.
+- The 5 seeds change only the 2017 sample, split and model randomness. The 2018 test set is the same in every seed, so the stability shown is on the training side only. Finding 3 (six features removed) was run with seed 42 only.
 - The diagnosis is descriptive, not causal. It shows that the traffic differs between networks, not which difference causes the failure.
+- The Hulk pattern explains the failure for 79.1% of 2018 Hulk flows. The other 20.9% (about 30,400 flows, not the same set as the 25,548 data-carrying flows) are also missed and remain unexplained.
+- The Hulk pattern was read from 2018 medians, so it describes the failure but is not a generalisation test. The pattern thresholds were fixed before the models were checked against it.
+- The sanity check (train and test inside 2018) is an easy test and says nothing about generalisation.
 - Some 2018 attack labels may be wrong: 82% of DoS Hulk flows carry no data, and prior work reports DoS labelling errors in CSE-CIC-IDS2018.
 
 ## Related work
@@ -159,7 +252,8 @@ Without the six features, Random Forest flags 114 of 145,254 deduplicated 2018 a
 
 ## Next steps
 
-- Test the broken-flow hypothesis on 2017 only.
+- Compare 2017 and 2018 Hulk flows inside the pattern on all other features (diagnosis only), to see what the models use to tell them apart.
+- Look at the 20.9% of 2018 Hulk flows outside the pattern.
 - Run the variant that drops only the four features named by Engelen et al.
 - Add a KS-based (Kolmogorov–Smirnov) shift analysis that compares whole distributions.
 - Add SHAP analysis to see what the models rely on.
@@ -195,6 +289,10 @@ python src/test_2018.py                  # test on 2018 (deduplicated)
 python src/test_2018_extras.py           # 2018 all flows and the broken-flow check
 python src/diagnose_shift.py             # which features differ between years
 python src/train_no_shortcuts.py --seed 42   # retrain without 6 features
+python src/sanity_2018.py --seed 42      # sanity check: train and test inside 2018
+python src/multi_seed.py --seeds 42 1 2 3 4  # repeat the main experiment with 5 seeds
+python src/test_broken_hypothesis.py --seed 42   # broken-flow hypothesis, 2017 only
+python src/hulk_pattern.py               # the 2018 Hulk pattern in 2017 data
 python src/make_charts.py                # draw the charts from results/*.txt
 ```
 
@@ -212,3 +310,4 @@ Memory is tight on large files, so the scripts read data in chunks.
 
 - Dec 14, 2026: Explored both datasets, aligned 76 features, cleaned data. Found 22% duplicates in CIC-IDS2017 and 44% in CSE-CIC-IDS2018; DoS Slowhttptest reduced from 139,890 to 55 unique flows.
 - Dec 14, 2026: Finding 1: 2017-trained models collapse on 2018 (macro-F1 0.996-0.998 to 0.43). Finding 2: 82% of 2018 DoS Hulk flows are broken, but data-carrying ones are also missed. Finding 3: removing six known shortcut features does not help.
+- Dec 15, 2026: Sanity check, five seeds, broken-flow hypothesis test (partly supported), and Finding 4 (the Hulk pattern).
