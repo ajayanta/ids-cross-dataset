@@ -109,3 +109,8 @@ My comments:
 1. Verdict: only PARTLY supported.
 2. Reason: in 2017 broken attacks were still detected 90-99%, so the models do not simply call all broken flows Benign; they use other features too.
 3. The simple depth-3 tree might still use "no reply" as one cue for Benign.
+
+## Prediction before src/hulk_pattern.py (2018 Hulk pattern, diagnosis only)
+1. Flows like 2018 Hulk (0 replies, about 2 packets, very short) will be mostly Benign in the 2017 training data, maybe over 90%.
+2. So the model learned this exact pattern as normal.
+(No prediction given for the number of matching 2018 Hulk flows or for the model predictions.)

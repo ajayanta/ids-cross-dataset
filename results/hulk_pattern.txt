@@ -1,0 +1,68 @@
+Hulk-pattern diagnosis (nothing trained or tuned). Saved seed-42 models, applied unchanged.
+Pattern: Total Backward Packets == 0 AND Total Fwd Packets <= 3 AND Flow Duration < 100,000 us (0.1 s).
+
+1. 2017 TRAINING flows matching the pattern
+Label                           matching  % of matching  label total  % of label
+BENIGN                             10993          97.8%       177498        6.2%
+DoS Hulk                             207           1.8%        16472        1.3%
+Web Attack - XSS                      14           0.1%          457        3.1%
+FTP-Patator                            8           0.1%          565        1.4%
+DoS GoldenEye                          5           0.0%          980        0.5%
+DDoS                                   3           0.0%        12200        0.0%
+SSH-Patator                            3           0.0%          307        1.0%
+Infiltration                           2           0.0%           25        8.0%
+ALL                                11235         100.0%       210000        5.3%
+  -> 97.8% of matching 2017 training flows are Benign.
+
+2. 2018 DoS Hulk flows (deduplicated, main test set) matching the pattern
+  114787 of 145199 (79.1%)
+
+3. % predicted BENIGN by the saved models
+--- RandomForest ---
+  matching 2017 training flows (in-sample: the model was trained on these):
+    BENIGN                      100.00% predicted Benign (n=10993)
+    DDoS                          0.00% predicted Benign (n=3)
+    DoS GoldenEye                 0.00% predicted Benign (n=5)
+    DoS Hulk                      0.00% predicted Benign (n=207)
+    FTP-Patator                   0.00% predicted Benign (n=8)
+    Infiltration                  0.00% predicted Benign (n=2)
+    SSH-Patator                   0.00% predicted Benign (n=3)
+    Web Attack - XSS              0.00% predicted Benign (n=14)
+    ALL                          97.85% predicted Benign (n=11235)
+  matching 2017 TEST split flows (not seen in training):
+    BENIGN                       99.61% predicted Benign (n=4558)
+    DDoS                         33.33% predicted Benign (n=3)
+    DoS GoldenEye                22.22% predicted Benign (n=9)
+    DoS Hulk                     50.00% predicted Benign (n=72)
+    FTP-Patator                   0.00% predicted Benign (n=1)
+    SSH-Patator                   0.00% predicted Benign (n=2)
+    Web Attack - XSS            100.00% predicted Benign (n=3)
+  matching 2018 Hulk flows: 99.99% predicted Benign (n=114787)
+
+--- LightGBM ---
+  matching 2017 training flows (in-sample: the model was trained on these):
+    BENIGN                       99.85% predicted Benign (n=10993)
+    DDoS                         66.67% predicted Benign (n=3)
+    DoS GoldenEye                 0.00% predicted Benign (n=5)
+    DoS Hulk                      4.83% predicted Benign (n=207)
+    FTP-Patator                   0.00% predicted Benign (n=8)
+    Infiltration                100.00% predicted Benign (n=2)
+    SSH-Patator                 100.00% predicted Benign (n=3)
+    Web Attack - XSS              7.14% predicted Benign (n=14)
+    ALL                          97.86% predicted Benign (n=11235)
+  matching 2017 TEST split flows (not seen in training):
+    BENIGN                       99.71% predicted Benign (n=4558)
+    DDoS                         66.67% predicted Benign (n=3)
+    DoS GoldenEye                 0.00% predicted Benign (n=9)
+    DoS Hulk                      6.94% predicted Benign (n=72)
+    FTP-Patator                   0.00% predicted Benign (n=1)
+    SSH-Patator                  50.00% predicted Benign (n=2)
+    Web Attack - XSS              0.00% predicted Benign (n=3)
+  matching 2018 Hulk flows: 100.00% predicted Benign (n=114787)
+
+4. Verdict against the criteria fixed before running
+(a) at least 90% of matching 2017 training flows are Benign: 97.8%  -> MET
+(b) both models predict Benign for at least 90% of matching 2018 Hulk flows: RandomForest 99.99%, LightGBM 100.00%  -> MET
+VERDICT: SUPPORTED
+
+Caveats: the pattern was read off the 2018 Hulk medians, so this diagnoses the failure and is not a fair generalisation test. Matching 2018 Hulk flows are only a subset of all 2018 Hulk; the rest is not covered. A model predicting Benign for these flows shows what it does, not why.
