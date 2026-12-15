@@ -36,3 +36,8 @@
 - **Reason:** To check that the cleaned 2018 data and the column mapping are learnable on their own. If the score is high, the 2017 -> 2018 failure is about the network difference, not a pipeline bug.
 - **Limits:** This is an explicit, clearly labelled exception to the "2018 is test-only" rule. It must not change or replace any main result. Nothing from it is used to choose features or settings for the main experiment. Models are not saved.
 - **Caveat:** A random split inside one file is an easy test (same network, same time window, near-duplicate flows), so a high score only shows the data is learnable. It does not show the model generalises.
+
+## 2026-12-15: Repeat the main experiment with 5 seeds
+- **Decision:** Run the main experiment with seeds 42, 1, 2, 3, 4 (src/multi_seed.py). For each seed, draw a new 300,000-row stratified sample and a new 70/30 split from cleaned 2017 (same method as src/sample_split.py), train Random Forest (100 trees) and LightGBM (defaults) on all 76 features, and test on the 2017 test split, 2018 deduplicated and 2018 all flows. Report macro-F1 and attack recall as mean ± standard deviation, plus per-class precision, recall and F1 for each seed. Output: results/multi_seed.txt.
+- **Reason:** One seed could be lucky or unlucky. Five seeds show whether the results are stable.
+- **Limits:** Everything is done in memory and nothing is saved over the seed-42 files or models. 2018 is used for testing only. The spread across seeds reflects different samples and splits of 2017 and different model randomness. It does not reflect a different 2018 test set, which is the same for every seed.

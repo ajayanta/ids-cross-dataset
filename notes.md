@@ -98,3 +98,9 @@ My comments:
 ## Prediction before src/sanity_2018.py (train and test inside 2018)
 1. Macro-F1 will be very high, above 0.98, because train and test come from the same network (like 2017 -> 2017). If so, the 2018 data is fine and the earlier failure is about the network difference.
 (No prediction given for Slowhttptest or for RF vs LightGBM.)
+
+## Prediction before src/multi_seed.py (5 seeds)
+1. 2017 test macro-F1 stays around 0.996 with very little variation across seeds.
+2. 2018 macro-F1 stays near 0.43 for every seed, because the failure is structural (the network difference), not by chance.
+3. (Added by the user before results were seen, while the run was in progress.) Attack recall on 2018 will stay near 0% for every seed; on 2017 it will stay above 99%.
+(No prediction given for the rare classes.)

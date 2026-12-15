@@ -88,3 +88,13 @@
 - Prediction check: "above 0.98 macro-F1" was right (real: 1.0000).
 - Hiccup: first run failed with MemoryError on importing LightGBM (Windows virtual memory almost full); worked after memory was freed. Also fixed the script's caveat line to compute Slowhttptest counts from the data (39/16, not 38/17).
 - Next step: Step 3 of today's plan, repeat the main experiment with 5 seeds (ask for your prediction first).
+
+## Step 13: repeat the main experiment with 5 seeds (src/multi_seed.py)
+- Done: ran `python src/multi_seed.py --seeds 42 1 2 3 4` (215 s). Output: results/multi_seed.txt. Design logged in DECISIONS.md. New 300k sample + new 70/30 split per seed, in memory; no seed-42 files or models overwritten. 2018 used for testing only.
+- Check: the seed-42 numbers match the earlier results exactly (2017 macro-F1 RF 0.9964, LightGBM 0.9977; 2018 deduplicated 0.4302 / 0.4301; 2018 all flows 0.2997 / 0.2988), so the new script reproduces the original pipeline.
+- Results (mean ± std over 5 seeds, macro-F1): 2017 test RF 0.9963 ± 0.0002, LightGBM 0.9979 ± 0.0002. 2018 deduplicated RF 0.4308 ± 0.0005, LightGBM 0.4303 ± 0.0003. 2018 all flows RF 0.3042 ± 0.0033, LightGBM 0.2988 ± 0.0001.
+- Attack recall: 2017 test RF 99.11%, LightGBM 99.54%. 2018 deduplicated RF 0.07% ± 0.04, LightGBM 0.02% ± 0.03 (best single seed caught 161 of 145,254 flows). 2018 all flows RF 0.48% ± 0.30, LightGBM 0.00%.
+- Reading: the collapse is stable. No seed got lucky. The only visible seed effect is that Random Forest catches a handful of 2018 attacks in some seeds (62 to 161 of 145,254) and LightGBM catches 0 to 86. Both are still essentially zero.
+- Prediction check: all three parts right (2017 about 0.996 with tiny variation; 2018 near 0.43 every seed; Attack recall near 0% on 2018 and above 99% on 2017 for every seed).
+- Caveat: the seeds vary the 2017 sample, split and model randomness only. The 2018 test set is the same every time, so this shows training-side stability, not stability across different 2018 data.
+- Next step: Step 4 of today's plan, test the broken-flow hypothesis on 2017 only (ask for your prediction first), then update the README and charts.
