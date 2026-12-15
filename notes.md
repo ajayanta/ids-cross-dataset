@@ -94,3 +94,7 @@ My comments:
 1. 2017 test: macro-F1 barely changes (about 0.99), many other features still separate attacks.
 2. 2018: improves only a little, to about 0.5 (both attacks and benign look different between networks, not just these features).
 3. LightGBM copes slightly better, as before.
+
+## Prediction before src/sanity_2018.py (train and test inside 2018)
+1. Macro-F1 will be very high, above 0.98, because train and test come from the same network (like 2017 -> 2017). If so, the 2018 data is fine and the earlier failure is about the network difference.
+(No prediction given for Slowhttptest or for RF vs LightGBM.)

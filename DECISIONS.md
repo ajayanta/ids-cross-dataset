@@ -30,3 +30,9 @@
 ## 2026-12-14: Rare labels are kept in full in the 300,000-row sample
 - **Decision:** In the stratified 300,000-row sample, labels with fewer than 1,000 rows are kept in full (Heartbleed, Infiltration, SQL Injection, Web Attack XSS). The other labels are sampled at the same fraction (13.61%). This is the `--rare-below` argument of src/sample_split.py (default 1000).
 - **Reason:** So very rare attack types don't disappear from training or testing.
+
+## 2026-12-15: Sanity check that trains and tests on 2018 (exception to "2018 is test-only")
+- **Decision:** Run src/sanity_2018.py: stratified 70/30 split of the deduplicated 2018 data, train Random Forest (100 trees) and LightGBM (defaults) on the 2018 train part, test on the 2018 test part. Same 76 features and Binary target as the main experiment. Output: results/sanity_2018.txt.
+- **Reason:** To check that the cleaned 2018 data and the column mapping are learnable on their own. If the score is high, the 2017 -> 2018 failure is about the network difference, not a pipeline bug.
+- **Limits:** This is an explicit, clearly labelled exception to the "2018 is test-only" rule. It must not change or replace any main result. Nothing from it is used to choose features or settings for the main experiment. Models are not saved.
+- **Caveat:** A random split inside one file is an easy test (same network, same time window, near-duplicate flows), so a high score only shows the data is learnable. It does not show the model generalises.

@@ -79,3 +79,12 @@
 ## Step 11: position findings against prior work (README.md)
 - Done: added an AI-assisted-sprint note near the top, a sentence in Key findings linking to earlier reports, two Related work entries (arXiv 2402.10974; Verkerken et al. 2022) and a Limitations bullet on possible 2018 label errors. No numbers changed.
 - Plan for today (not started): (2) sanity check, train and test on 2018, kept separate from the main results; (3) repeat the main experiment with 5 seeds; (4) test the broken-flow hypothesis on 2017 only; (5) update README and charts.
+
+## Step 12: sanity check, train and test on 2018 (src/sanity_2018.py)
+- Done: ran `python src/sanity_2018.py --seed 42`. Output: results/sanity_2018.txt. Labelled exception to "2018 is test-only" (see DECISIONS.md). Not part of the main experiment; no models saved; nothing from it is used to choose features or settings.
+- Method: deduplicated 2018 (591,873 rows), stratified 70/30 split by Label (414,311 train / 177,562 test), same 76 features, Binary target, Random Forest (100 trees) and LightGBM (defaults).
+- Result: macro-F1 1.0000 for both (RF made 5 false alarms out of 133,986 Benign; LightGBM made 0 errors). DoS Hulk detected 100.00% (n=43,560), Slowhttptest 100.00% (n=16 test rows, 39 train).
+- Reading: the cleaned 2018 data and the column mapping are learnable, so the 2017 -> 2018 collapse (macro-F1 about 0.43) is not a pipeline bug. It is about the network difference. Caveat: a random split inside one file is an easy test (same network, same short time windows, near-twin flows), so a perfect score shows learnability, not generalisation. Slowhttptest rests on 16 test rows.
+- Prediction check: "above 0.98 macro-F1" was right (real: 1.0000).
+- Hiccup: first run failed with MemoryError on importing LightGBM (Windows virtual memory almost full); worked after memory was freed. Also fixed the script's caveat line to compute Slowhttptest counts from the data (39/16, not 38/17).
+- Next step: Step 3 of today's plan, repeat the main experiment with 5 seeds (ask for your prediction first).

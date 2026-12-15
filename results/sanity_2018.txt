@@ -1,0 +1,50 @@
+SANITY CHECK - trained and tested on 2018, not part of the main experiment
+
+seed=42  features=76  train=414311  test=177562
+Data: cleaned + deduplicated 2018. Stratified 70/30 split by Label.
+Target: Binary (Benign=0, Attack=1).
+Caveat: only 55 unique Slowhttptest rows exist (39 train / 16 test), so its rate is noisy.
+
+===== RandomForest (trained on 2018 train split, tested on 2018 test split) =====
+macro-F1: 1.0000
+
+              precision    recall  f1-score   support
+
+      Benign     1.0000    1.0000    1.0000    133986
+      Attack     0.9999    1.0000    0.9999     43576
+
+    accuracy                         1.0000    177562
+   macro avg     0.9999    1.0000    1.0000    177562
+weighted avg     1.0000    1.0000    1.0000    177562
+
+Confusion matrix (rows = true, columns = predicted):
+              pred Benign  pred Attack
+true Benign        133981            5
+true Attack             0        43576
+
+Detection rate per original label (% predicted as Attack):
+  DoS Hulk                       100.00%  (n=43560)
+  DoS Slowhttptest               100.00%  (n=16)
+  (BENIGN wrongly flagged as Attack: 0.00%)
+
+===== LightGBM (trained on 2018 train split, tested on 2018 test split) =====
+macro-F1: 1.0000
+
+              precision    recall  f1-score   support
+
+      Benign     1.0000    1.0000    1.0000    133986
+      Attack     1.0000    1.0000    1.0000     43576
+
+    accuracy                         1.0000    177562
+   macro avg     1.0000    1.0000    1.0000    177562
+weighted avg     1.0000    1.0000    1.0000    177562
+
+Confusion matrix (rows = true, columns = predicted):
+              pred Benign  pred Attack
+true Benign        133986            0
+true Attack             0        43576
+
+Detection rate per original label (% predicted as Attack):
+  DoS Hulk                       100.00%  (n=43560)
+  DoS Slowhttptest               100.00%  (n=16)
+  (BENIGN wrongly flagged as Attack: 0.00%)
